@@ -5,7 +5,6 @@ namespace ByJG\WebRequest;
 use ByJG\WebRequest\Exception\CurlException;
 use ByJG\WebRequest\Exception\RequestException;
 use Closure;
-use Exception;
 use Psr\Http\Message\RequestInterface;
 use stdClass;
 use Throwable;
@@ -129,7 +128,7 @@ class HttpClientParallel
             while ($done = curl_multi_info_read($multiInitHandle)) {
                 try {
                     $this->getContent($multiInitHandle, $done["handle"]);
-                } catch (Exception $ex) {
+                } catch (Throwable $ex) {
                     $this->errorList[] = $ex;
                 }
             }
@@ -163,7 +162,7 @@ class HttpClientParallel
                 $closure = $object->onError;
                 try {
                     $closure($error, $object->id);
-                } catch (Exception $ex) {
+                } catch (Throwable $ex) {
                     $this->errorList[] = $ex;
                 }
                 return;
@@ -178,7 +177,7 @@ class HttpClientParallel
 
             try {
                 $closure($response, $object->id);
-            } catch (Exception $ex) {
+            } catch (Throwable $ex) {
                 $this->errorList[] = $ex;
             }
         } finally {

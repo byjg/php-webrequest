@@ -44,7 +44,7 @@ $body = $response->getBody()->getContents();
 
 ### Disabling Redirect Following
 
-By default, the client will follow HTTP redirects (status codes 301 and 302). You can disable this behavior:
+By default, the client follows HTTP redirects (`CURLOPT_FOLLOWLOCATION`). You can disable this behavior:
 
 ```php
 <?php
@@ -79,6 +79,19 @@ Proxy credentials go in the URI (`http://user:pass@proxy.example.com:8080`). The
 for HTTP basic authentication. Both are sent to curl as the plain user and password
 (`CURLOPT_USERNAME`/`CURLOPT_PASSWORD`, `CURLOPT_PROXYUSERNAME`/`CURLOPT_PROXYPASSWORD`), so special characters
 work: percent-encode them in a URI string, or pass them as they are to `withUserInfo()`.
+
+### User-Agent
+
+By default, the client sends `User-Agent: WebRequest/<version> curl/<version> PHP/<version>`, where the first
+version is the installed `byjg/webrequest` version, as Composer reports it (`Composer\InstalledVersions`), for
+example `WebRequest/7.0.0`, or `WebRequest/7.0.x-dev` on a development branch. It is `unknown` when Composer does
+not know the package. To send your own, set a `User-Agent` header on the request or the cURL option:
+
+```php
+<?php
+$client = \ByJG\WebRequest\HttpClient::getInstance()
+    ->withCurlOption(CURLOPT_USERAGENT, 'MyApp/1.0');
+```
 
 ### Custom cURL Options
 

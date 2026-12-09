@@ -103,6 +103,35 @@ class HttpClientParallelTest extends TestCase
         $this->assertEquals([], $multi->getErrorList());
     }
 
+    /**
+     * An Error thrown by a handler (not only an Exception) is collected in getErrorList(), not thrown out of execute()
+     */
+    public function testAnErrorThrownByAHandlerIsCollected(): void
+    {
+        $multi = new HttpClientParallel(
+            HttpClient::getInstance(),
+            null,
+            function ($error, $id): void {
+                throw new \TypeError("Handler error");
+            }
+        );
+
+        // Nothing listens on port 1: the request fails and calls onError
+        $multi->addRequest(Request::getInstance(Uri::getInstance("http://localhost:1/")));
+
+        try {
+            $multi->execute();
+            $this->fail("CurlException expected");
+        } catch (CurlException $ex) {
+            $this->assertStringStartsWith("Raised 1 error(s).", $ex->getMessage());
+            $this->assertStringContainsString(\TypeError::class . ": Handler error", $ex->getMessage());
+        }
+
+        $errors = $multi->getErrorList();
+        $this->assertCount(1, $errors);
+        $this->assertInstanceOf(\TypeError::class, $errors[0]);
+    }
+
     public function testErrorListContainsOnlyThrowables(): void
     {
         $onSuccess = function ($response, $id): void {

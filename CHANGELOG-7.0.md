@@ -1,8 +1,5 @@
 # Changelog - Version 7.0
 
-> **Status: in development.** This document tracks changes landing on the `7.0` branch.
-> Nothing here is released yet, and the contents may still change.
-
 ## Overview
 
 Version 7.0 narrows the return types of the PSR-7 wither methods from the interface types
@@ -139,6 +136,13 @@ All methods already returned `clone $this`, so runtime behaviour is unchanged.
   request was read per `curl_multi_exec()` call, so requests finishing together were handled only after all
   requests ended. Now every finished request is read as it finishes and removed whatever happens, so each
   request calls `onSuccess` or `onError` exactly once and each error is recorded once.
+- **`HttpClientParallel` let an `Error` thrown by a handler escape**: it caught `Exception` only, so a
+  `TypeError` (or any `Error`) in `onSuccess` or `onError` was thrown out of `execute()` before the other
+  requests finished, instead of being collected. Every `Throwable` is now collected in `getErrorList()`.
+- **The default `User-Agent` had a hard-coded version**: it was always `WebRequest/2.0.4 curl/<ver> PHP/<ver>`.
+  The version is now the installed `byjg/webrequest` version, read with `Composer\InstalledVersions`
+  (for example `WebRequest/7.0.0 curl/8.5.0 PHP/8.4.1`), or `unknown` when Composer does not know the package.
+  Set your own with `withCurlOption(CURLOPT_USERAGENT, ...)` or a `User-Agent` request header.
 
 ## Breaking Changes
 
@@ -246,15 +250,14 @@ behaviour change.
 
 - PHP 8.3, 8.4, 8.5 and 8.6 are now supported: `"php": ">=8.3 <8.7"`.
   The previous `<8.6` upper bound excluded PHP 8.6, since `<8.6` is exclusive.
+- `composer-runtime-api` `^2.0` (Composer 2) is now required, for `Composer\InstalledVersions`, which gives the
+  version in the default `User-Agent`.
 
 ### ByJG dependencies
 
 - `byjg/uri` is now `^7.0`.
 - `byjg/serializer` `^7.0` is a new dependency (with `symfony/yaml`), to parse and write XML, YAML and CSV
   bodies.
-
-While 7.0 is unreleased these resolve to `7.0.x-dev` from each component's
-`7.0` branch, via `minimum-stability: dev` with `prefer-stable: true`.
 
 ## Toolchain
 

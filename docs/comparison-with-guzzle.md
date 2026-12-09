@@ -19,7 +19,7 @@ Both WebRequest and [Guzzle](https://docs.guzzlephp.org/) are PSR-compliant HTTP
 | **Middleware System**       | ❌ Not included                     | ✅ Extensive middleware  |
 | **Parallel Requests**       | ✅ sendAsync or HttpClientParallel  | ✅ Via Pool              |
 | **Mock/Testing**            | ✅ Dedicated MockClient             | ✅ Mock handler          |
-| **Dependencies**            | Minimal (byjg/uri, PSR interfaces) | More dependencies       |
+| **Dependencies**            | Minimal (byjg/uri, byjg/serializer, PSR interfaces) | More dependencies       |
 | **Learning Curve**          | Simple and straightforward         | Steeper (more features) |
 | **Size/Footprint**          | Lightweight                        | Larger                  |
 
@@ -49,8 +49,8 @@ Both WebRequest and [Guzzle](https://docs.guzzlephp.org/) are PSR-compliant HTTP
 
 5. **Parallel Requests (Simple Cases)**
    - You need concurrent requests without async complexity
-   - `sendAsync()` promises (`then`, `catch`, `finally`, `all`, `race`) or a handler-based approach is sufficient
-   - You don't need concurrency limits or an event loop
+   - `sendAsync()` promises (`then`, `catch`, `finally`, `all`, `race`, `map`) or a handler-based approach is sufficient
+   - You don't need an event loop
 
 ### Example: Simple API Call
 
@@ -75,7 +75,7 @@ $data = json_decode($response->getBody()->getContents(), true);
 
 1. **Async/Promise-Based Operations**
    - You need an event loop (e.g. ReactPHP, Amp) or non-blocking requests outside `await()`
-   - Concurrency limits and promise helpers beyond `all()`/`race()` (e.g. `settle`)
+   - Promise helpers beyond `all()`/`race()`/`map()` (e.g. `settle`)
    - High-concurrency scenarios
 
 2. **Complex Request/Response Processing**
@@ -268,7 +268,7 @@ Choose **WebRequest** if you answer YES to most:
 - [ ] Do you want clear PSR-7 implementation examples?
 
 Choose **Guzzle** if you answer YES to most:
-- [ ] Do you need an event loop, concurrency limits or settle-style promise helpers?
+- [ ] Do you need an event loop or settle-style promise helpers?
 - [ ] Will you use middleware extensively?
 - [ ] Is your project large-scale or enterprise?
 - [ ] Do you need advanced streaming capabilities?
