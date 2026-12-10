@@ -15,6 +15,7 @@ use ByJG\WebRequest\MultiPartItem;
 use ByJG\WebRequest\Psr7\MemoryStream;
 use ByJG\WebRequest\Psr7\Request;
 use ByJG\WebRequest\Psr7\Response;
+use Composer\InstalledVersions;
 use PHPUnit\Framework\TestCase;
 
 class MockClientTest extends TestCase
@@ -53,7 +54,7 @@ class MockClientTest extends TestCase
             CURLOPT_TIMEOUT => 30,
             CURLOPT_HEADER => true,
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_USERAGENT => "WebRequest/2.0.4 curl/" . $curl_version["version"] . " PHP/" . phpversion(),
+            CURLOPT_USERAGENT => "WebRequest/" . InstalledVersions::getPrettyVersion('byjg/webrequest') . " curl/" . $curl_version["version"] . " PHP/" . phpversion(),
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_SSL_VERIFYHOST => 2,
             CURLOPT_SSL_VERIFYPEER => 1,
@@ -61,6 +62,18 @@ class MockClientTest extends TestCase
                 "Host: $this->BASE_URL_TEST"
             ],
         ];
+    }
+
+    public function testDefaultUserAgentHasInstalledVersion(): void
+    {
+        $version = InstalledVersions::getPrettyVersion('byjg/webrequest');
+        $this->assertNotEmpty($version);
+
+        $request = Request::getInstance(Uri::getInstance($this->SERVER_TEST));
+        $this->object->sendRequest($request);
+
+        $userAgent = $this->object->getCurlConfiguration()[CURLOPT_USERAGENT];
+        $this->assertStringStartsWith("WebRequest/$version curl/", $userAgent);
     }
 
     /**

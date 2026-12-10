@@ -6,6 +6,7 @@ use ByJG\WebRequest\Exception\CurlException;
 use ByJG\WebRequest\Exception\NetworkException;
 use ByJG\WebRequest\Exception\RequestException;
 use ByJG\WebRequest\Psr7\NullStream;
+use Composer\InstalledVersions;
 use CurlHandle;
 use InvalidArgumentException;
 use Override;
@@ -302,11 +303,12 @@ class HttpClient implements ClientInterface
     protected function defaultCurlOptions(): void
     {
         $curl_version = curl_version();
+        $version = InstalledVersions::isInstalled('byjg/webrequest') ? InstalledVersions::getPrettyVersion('byjg/webrequest') : null;
         $this->setCurl(CURLOPT_CONNECTTIMEOUT, 30);
         $this->setCurl(CURLOPT_TIMEOUT, 30);
         $this->setCurl(CURLOPT_HEADER, true);
         $this->setCurl(CURLOPT_RETURNTRANSFER, true);
-        $this->setCurl(CURLOPT_USERAGENT, "WebRequest/2.0.4 curl/" . $curl_version["version"] . " PHP/" . (phpversion() ?: 'unknown'));
+        $this->setCurl(CURLOPT_USERAGENT, "WebRequest/" . ($version ?? 'unknown') . " curl/" . $curl_version["version"] . " PHP/" . (phpversion() ?: 'unknown'));
         $this->setCurl(CURLOPT_FOLLOWLOCATION, true);
         $this->setCurl(CURLOPT_SSL_VERIFYHOST, 2);
         $this->setCurl(CURLOPT_SSL_VERIFYPEER, 1);

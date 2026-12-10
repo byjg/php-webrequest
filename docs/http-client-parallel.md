@@ -172,7 +172,7 @@ The handlers receive the response (or the cURL error message) and the request id
 order in which the request was added, starting at 0. Each request calls exactly one handler, once,
 as soon as it finishes: `onSuccess` when a response was received, `onError` when the connection failed.
 
-If a handler throws, or a response cannot be parsed, the error is collected and `execute()`
+If a handler throws (an `Exception` or an `Error`), or a response cannot be parsed, the error is collected and `execute()`
 throws a `CurlException` after all requests have finished; its message lists each error, once, as
 `"ClassName: message"`. `getErrorList()` returns the collected errors as `Throwable` objects: the
 exception thrown by a handler, or the exception raised while parsing the response.
